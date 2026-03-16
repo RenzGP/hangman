@@ -1,0 +1,456 @@
+/* ─────────────────────────────────────────────
+   Hangman — Chalkboard Aesthetic
+   Fonts: Caveat (display/word), Special Elite (title)
+───────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Special+Elite&family=Patrick+Hand&display=swap');
+
+:root {
+    --bg:          #182018;
+    --board:       #263826;
+    --board-light: #2e4530;
+    --chalk:       #edeae0;
+    --chalk-dim:   #9e9b90;
+    --accent:      #e8d060;
+    --danger:      #e06050;
+    --success:     #60d880;
+    --border:      rgba(237,234,224,0.15);
+    --shadow:      rgba(0,0,0,0.5);
+    --radius:      10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; }
+
+body {
+    background-color: var(--bg);
+    background-image:
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 39px,
+            rgba(255,255,255,0.03) 39px,
+            rgba(255,255,255,0.03) 40px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 39px,
+            rgba(255,255,255,0.02) 39px,
+            rgba(255,255,255,0.02) 40px
+        );
+    color: var(--chalk);
+    font-family: 'Patrick Hand', cursive;
+    min-height: 100vh;
+    padding: 0 1rem 3rem;
+}
+
+/* Chalk dust top strip */
+.chalk-dust {
+    height: 6px;
+    background: linear-gradient(
+        90deg,
+        transparent 0%, var(--chalk-dim) 15%,
+        transparent 30%, var(--chalk) 50%,
+        transparent 65%, var(--chalk-dim) 80%,
+        transparent 100%
+    );
+    opacity: 0.25;
+    margin-bottom: 0;
+}
+
+/* ── Header ── */
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.4rem 0 1rem;
+    border-bottom: 2px solid var(--border);
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+.title {
+    font-family: 'Special Elite', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    letter-spacing: 0.18em;
+    color: var(--chalk);
+    text-shadow:
+        0 0 20px rgba(237,234,224,0.2),
+        2px 2px 0 rgba(0,0,0,0.5);
+}
+
+.title-accent {
+    color: var(--accent);
+    text-shadow: 0 0 14px rgba(232,208,96,0.45);
+}
+
+.btn-ghost {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--chalk-dim);
+    font-family: 'Patrick Hand', cursive;
+    font-size: 0.95rem;
+    padding: 0.4rem 1rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+}
+.btn-ghost:hover { color: var(--chalk); border-color: var(--chalk-dim); }
+
+/* ── Main ── */
+main {
+    max-width: 820px;
+    margin: 0 auto;
+    padding-top: 2rem;
+}
+
+/* ── Start Screen ── */
+.start-screen {
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.subtitle {
+    font-size: 1.1rem;
+    color: var(--chalk-dim);
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.error-msg {
+    background: rgba(224,96,80,0.15);
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+}
+
+.start-form {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    background: var(--board);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 2rem;
+    box-shadow: 0 8px 32px var(--shadow);
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.form-group > label {
+    font-family: 'Special Elite', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.08em;
+    color: var(--chalk-dim);
+    text-transform: uppercase;
+}
+
+/* Difficulty radio buttons */
+.diff-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.diff-opt input[type="radio"] { display: none; }
+
+.diff-opt span {
+    display: inline-block;
+    padding: 0.4rem 0.85rem;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    color: var(--chalk-dim);
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.diff-opt input:checked + span {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+}
+
+.diff-opt span:hover { border-color: var(--chalk-dim); color: var(--chalk); }
+
+/* Range slider */
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--board-light);
+    outline: none;
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(232,208,96,0.5);
+    cursor: pointer;
+    transition: transform 0.15s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+input[type="range"]::-moz-range-thumb {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--accent); border: none; cursor: pointer;
+}
+
+.range-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--chalk-dim);
+    margin-top: -0.4rem;
+}
+
+/* Primary button */
+.btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Special Elite', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    padding: 0.85rem 2rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 16px rgba(232,208,96,0.3);
+    align-self: stretch;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(232,208,96,0.45);
+}
+
+.btn-primary:active { transform: translateY(0); }
+
+/* ── Game Screen ── */
+.game-screen { width: 100%; }
+
+.game-layout {
+    display: flex;
+    gap: 2.5rem;
+    align-items: flex-start;
+}
+
+/* Gallows */
+.gallows-wrap {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.gallows-wrap svg {
+    width: 220px;
+    height: 260px;
+    display: block;
+    filter: drop-shadow(0 2px 10px rgba(0,0,0,0.4));
+    transition: filter 0.3s;
+}
+
+.gallows-wrap svg.svg-lost {
+    filter: drop-shadow(0 0 12px rgba(224,96,80,0.5));
+}
+
+.wrong-count {
+    margin-top: 0.75rem;
+    font-family: 'Caveat', cursive;
+    font-size: 1.3rem;
+    color: var(--chalk-dim);
+    text-align: center;
+}
+
+.wrong-num { color: var(--danger); font-size: 1.6rem; font-weight: 700; }
+.wrong-max { color: var(--chalk-dim); }
+
+/* Right panel */
+.right-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
+}
+
+/* Status banner */
+.status-banner {
+    border-radius: var(--radius);
+    padding: 0.9rem 1.2rem;
+    font-family: 'Caveat', cursive;
+    font-size: 1.3rem;
+    animation: fadeIn 0.4s ease;
+}
+
+.status-banner.won  {
+    background: rgba(96,216,128,0.15);
+    border: 1.5px solid var(--success);
+    color: var(--success);
+}
+
+.status-banner.lost {
+    background: rgba(224,96,80,0.15);
+    border: 1.5px solid var(--danger);
+    color: var(--danger);
+}
+
+/* Word display */
+.word-display {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: flex-end;
+    min-height: 70px;
+}
+
+.letter-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 36px;
+    position: relative;
+}
+
+.letter-char {
+    font-family: 'Caveat', cursive;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--chalk);
+    height: 2.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.3s, transform 0.3s;
+}
+
+.letter-cell.revealed .letter-char {
+    opacity: 1;
+    transform: translateY(0);
+    color: var(--success);
+}
+
+.letter-cell.missed .letter-char {
+    opacity: 1;
+    transform: translateY(0);
+    color: var(--danger);
+}
+
+.letter-line {
+    display: block;
+    width: 100%;
+    height: 2.5px;
+    background: var(--chalk-dim);
+    border-radius: 2px;
+    margin-top: 2px;
+}
+
+/* Meta badges */
+.game-meta {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.badge {
+    background: var(--board);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    color: var(--chalk-dim);
+    font-family: 'Special Elite', serif;
+    letter-spacing: 0.05em;
+}
+
+/* Keyboard */
+.keyboard {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.key {
+    width: 38px;
+    height: 38px;
+    background: var(--board);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    color: var(--chalk);
+    font-family: 'Special Elite', serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s, border-color 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.key:hover:not(:disabled) {
+    background: var(--board-light);
+    border-color: var(--chalk-dim);
+    transform: translateY(-2px);
+}
+
+.key:active:not(:disabled) { transform: translateY(0); }
+
+.key.correct {
+    background: rgba(96,216,128,0.18);
+    border-color: var(--success);
+    color: var(--success);
+    cursor: default;
+}
+
+.key.wrong {
+    background: rgba(224,96,80,0.12);
+    border-color: rgba(224,96,80,0.35);
+    color: rgba(224,96,80,0.55);
+    cursor: default;
+    text-decoration: line-through;
+}
+
+.key:disabled { cursor: default; }
+
+/* Play again button: override stretch so max-width takes effect */
+.play-again-form .btn-primary {
+    align-self: flex-start;
+    max-width: 200px;
+}
+
+/* ── Animations ── */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Responsive ── */
+@media (max-width: 580px) {
+    .game-layout {
+        flex-direction: column;
+        align-items: center;
+    }
+    .gallows-wrap svg { width: 180px; height: 210px; }
+    .right-panel { width: 100%; }
+    .letter-cell { width: 30px; }
+    .letter-char { font-size: 1.5rem; }
+    .key { width: 32px; height: 32px; font-size: 0.8rem; }
+}
